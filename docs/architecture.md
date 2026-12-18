@@ -36,6 +36,18 @@
 7. **Historique des transactions** (filtré côté serveur par `account_id` autorisé).
 8. **Administration** (liste des comptes, gel/dégel journalisé dans `audit_log`, consultation de l'audit).
 
+### Endpoints disponibles — Phase 2
+
+| Méthode | Route | Accès |
+| :--- | :--- | :--- |
+| `POST` | `/auth/login` | Public ; retourne un JWT Bearer après vérification du mot de passe. |
+| `GET` | `/auth/me` | Utilisateur authentifié ; retourne uniquement son identité et son rôle. |
+| `POST` | `/auth/verify-pin` | Utilisateur authentifié ; vérifie uniquement son propre PIN. |
+
+Le JWT utilise HS256, contient uniquement `sub`, `role`, `iat` et `exp`, et expire après 15 minutes par défaut (maximum configuré : 60 minutes). `JWT_SECRET_KEY` doit être une clé aléatoire locale d'au moins 32 caractères ; l'application refuse la valeur fictive de `.env.example`. Les échecs de connexion et de PIN sont enregistrés dans `login_events` et `audit_log` pour un utilisateur connu, avec verrouillage temporaire après cinq échecs par mécanisme. La limitation de débit par IP est configurée à cinq requêtes par minute par défaut ; le stockage mémoire de SlowAPI convient au MVP local, mais n'est pas partagé entre plusieurs processus et se réinitialise au redémarrage. Le démarrage refuse donc `APP_ENV=production` jusqu'à la configuration d'un stockage partagé.
+
+Toutes les réponses incluent `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY` et `Referrer-Policy: no-referrer`. Les routes d'authentification imposent `Cache-Control: no-store`. La configuration CORS est reportée à la phase 5, avec l'origine du frontend de développement.
+
 ---
 
 ## 4. Choix de modélisation et invariants de sécurité

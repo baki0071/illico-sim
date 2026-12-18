@@ -61,6 +61,27 @@ class Settings:
     app_env: str
     db_path: Path
     schema_path: Path
+    jwt_secret_key: str | None
+    jwt_algorithm: str
+    jwt_access_token_expire_minutes: int
+    lockout_max_attempts: int
+    lockout_minutes: int
+    login_rate_limit_per_minute: int
+
+
+def _positive_int_setting(name: str, default: int, maximum: int | None = None) -> int:
+    """Lit une valeur entière positive depuis l'environnement."""
+    raw_value = os.getenv(name)
+    if raw_value is None:
+        return default
+    try:
+        value = int(raw_value)
+    except ValueError as exc:
+        raise ValueError(f"{name} doit être un entier positif.") from exc
+    if value <= 0 or (maximum is not None and value > maximum):
+        bound = f" entre 1 et {maximum}" if maximum is not None else " positif"
+        raise ValueError(f"{name} doit être un entier{bound}.")
+    return value
 
 
 def get_settings() -> Settings:
@@ -71,4 +92,14 @@ def get_settings() -> Settings:
         app_env=os.getenv("APP_ENV", "development"),
         db_path=resolve_sqlite_path(),
         schema_path=DEFAULT_SCHEMA_PATH,
+        jwt_secret_key=os.getenv("JWT_SECRET_KEY"),
+        jwt_algorithm=os.getenv("JWT_ALGORITHM", "HS256"),
+        jwt_access_token_expire_minutes=_positive_int_setting(
+            "JWT_ACCESS_TOKEN_EXPIRE_MINUTES", 15, maximum=60
+        ),
+        lockout_max_attempts=_positive_int_setting("LOCKOUT_MAX_ATTEMPTS", 5),
+        lockout_minutes=_positive_int_setting("LOCKOUT_MINUTES", 15),
+        login_rate_limit_per_minute=_positive_int_setting(
+            "RATE_LIMIT_LOGIN_PER_MINUTE", 5
+        ),
     )
