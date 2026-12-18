@@ -42,7 +42,7 @@
 
 - **Argent en centimes (`*_cents`)** : tous les soldes, montants et frais sont des `INTEGER` en SQLite et `int` en Python ; jamais de flottants.
 - **Contraintes SGBD** : `CHECK (montant_cents > 0)` et `CHECK (solde_cents >= 0)` empêchent tout montant nul/négatif ou solde négatif.
-- **Atomicité et idempotence** : les transferts/retraits/dépôts s'exécutent dans une transaction `BEGIN IMMEDIATE` avec `reference` unique et `idempotency_key` unique.
+- **Atomicité et idempotence** : les transferts/retraits/dépôts s'exécutent dans une transaction `BEGIN IMMEDIATE` avec `reference` unique et `idempotency_key` unique par `(created_by_user_id, account_id)`.
 - **Hachage fort** : mots de passe et PIN hachés avec **Argon2** dans `users` ; codes de retrait hachés dans `withdrawal_codes`.
 - **RBAC et anti-IDOR côté serveur** : l'acteur est toujours extrait du JWT vérifié côté serveur, jamais d'un paramètre client.
 - **SQL paramétré uniquement** : zéro concaténation de chaînes SQL.

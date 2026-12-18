@@ -16,11 +16,21 @@ htmlcov/
 *.egg-info/
 dist/
 build/
+*.log
 
-# Base de données locale SQLite
+# Base de données locale SQLite et fichiers journaux associés
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
 data/
 
 # Node / React / Vite
